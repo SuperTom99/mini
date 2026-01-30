@@ -174,6 +174,16 @@ def main(
             pad_token_id = model.config.pad_token_id,
             eos_token_id = model.config.eos_token_id,
             max_new_tokens = max_new_tokens,
+            # ========================== [FIX START] ==========================
+            # 修正说明:
+            # Qwen 等模型的默认 generation_config.json 中 do_sample=True。
+            # 这会导致 Beam Search 逻辑被采样逻辑覆盖或干扰。
+            # 必须显式强制关闭采样 (do_sample=False) 并重置相关参数。
+            #do_sample=False,       # 强制关闭采样，启用贪婪或 Beam Search
+            #temperature=1.0,       # 重置温度 (虽在 do_sample=False 时通常无效，但显式重置更安全)
+            #top_p=None,            # 禁用 Nucleus Sampling
+            #top_k=None,            # 禁用 Top-K Sampling
+            # ========================== [FIX END] ============================
             **kwargs
         )
         

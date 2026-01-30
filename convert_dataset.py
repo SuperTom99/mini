@@ -161,11 +161,11 @@ def convert_interactions_to_csv(splits: Dict[str, List], items: Dict[str, Dict],
 def main():
     parser = argparse.ArgumentParser(description='Convert dataset (Office_Products/Industrial_and_Scientific) to MiniOneRec format with semantic IDs')
     parser.add_argument('--data_dir', type=str, 
-                       help='Path to dataset directory')
+                       help='Path to dataset directory',default='/home/wt/rec/MiniOneRec/data/Amazon18/Industrial_and_Scientific')
     parser.add_argument('--dataset_name', type=str, default='Industrial_and_Scientific',
                        help='Dataset name (Office_Products, Industrial_and_Scientific)')
     parser.add_argument('--output_dir', type=str,
-                       help='Output directory for MiniOneRec format data')
+                       help='Output directory for MiniOneRec format data',default='/home/wt/rec/MiniOneRec/data/convert/')
     parser.add_argument('--category', type=str, default=None,
                        help='Category name for output files (if None, will use dataset_name)')
     parser.add_argument('--max_valid_samples', type=int, default=None,

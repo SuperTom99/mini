@@ -15,7 +15,7 @@ import math
 import json
 from sklearn.metrics import ndcg_score
 
-os.environ['WANDB_MODE'] = 'disabled'
+os.environ['WANDB_MODE'] = 'online'
 
 def set_seed(seed):
     random.seed(seed)
@@ -51,13 +51,13 @@ def train(
     num_generations: int = 16,
     num_train_epochs: int = 1,
     learning_rate: float = 1e-6,
-    beta: float = 0.04,
+    beta: float = 0.03,
     beam_search: bool = False,
     test_during_training: bool = True,
     dynamic_sampling: bool = False,
     mask_all_zero: bool = False,
     sync_ref_model: bool = False,
-    test_beam: int = 20,
+    test_beam: int = 16,
     reward_type: str = "rule",
     sample_train: bool = False,
     ada_path: str = "",
@@ -66,6 +66,8 @@ def train(
     item_meta_path: str = "",
     dapo: bool = False,
     gspo: bool = False,
+    # ===【新增】添加这个参数 ===
+    resume_from_checkpoint: str = None,
 ):
     torch.backends.cuda.enable_flash_sdp(False)  
     torch.backends.cuda.enable_mem_efficient_sdp(False)
@@ -134,6 +136,7 @@ def train(
     print("eval_dataset: ", eval_dataset)
 
     llm_model = AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=torch.bfloat16, device_map="auto")
+
     device = llm_model.device
     tokenizer = AutoTokenizer.from_pretrained(model_path)
     
@@ -258,7 +261,7 @@ def train(
         reward_fun = cf_reward
     
     os.environ['WANDB_PROJECT'] = wandb_project
-    os.environ["WANDB_MODE"] = "offline"
+    os.environ["WANDB_MODE"] = "online"
 
     training_args = GRPOConfig(output_dir=output_dir,
                                 save_steps=0.1,
@@ -304,7 +307,7 @@ def train(
         args=training_args,
     )
 
-    trainer.train()
+    trainer.train(resume_from_checkpoint=resume_from_checkpoint)
 
     trainer.save_model(output_dir)
 
